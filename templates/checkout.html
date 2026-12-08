@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout | {{ store_settings.store_name }}{% endblock %}
+
+{% block content %}
+<section class="sl-page-header">
+    <div class="container">
+        <h1 class="h3 fw-bold mb-1" style="color: var(--sl-navy);">Checkout</h1>
+        <p class="small text-muted mb-0">Complete your shipping information to place your order.</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <!-- Shipping & Payment Form -->
+            <div class="col-lg-7">
+                <div class="sl-surface-card">
+                    <h5 class="fw-bold mb-4" style="color: var(--sl-navy);">Shipping Address</h5>
+                    <form method="post" id="slCheckoutForm">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Full Name *</label>
+                                {{ form.full_name }}
+                                {% if form.full_name.errors %}<div class="text-danger small">{{ form.full_name.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Email Address *</label>
+                                {{ form.email }}
+                                {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Phone Number *</label>
+                                {{ form.phone }}
+                                {% if form.phone.errors %}<div class="text-danger small">{{ form.phone.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Payment Method *</label>
+                                {{ form.payment_method }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Full Delivery Address *</label>
+                                {{ form.address }}
+                                {% if form.address.errors %}<div class="text-danger small">{{ form.address.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">City *</label>
+                                {{ form.city }}
+                                {% if form.city.errors %}<div class="text-danger small">{{ form.city.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">State *</label>
+                                {{ form.state }}
+                                {% if form.state.errors %}<div class="text-danger small">{{ form.state.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Pincode / ZIP *</label>
+                                {{ form.pincode }}
+                                {% if form.pincode.errors %}<div class="text-danger small">{{ form.pincode.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-navy w-100 py-3">
+                                    Place Order (Cash on Delivery) <i class="bi bi-check2-circle ms-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Order Summary & Coupon -->
+            <div class="col-lg-5">
+                <div class="sl-surface-card mb-3">
+                    <h5 class="fw-bold mb-3" style="color: var(--sl-navy);">Apply Coupon</h5>
+                    {% if coupon %}
+                    <div class="d-flex justify-content-between align-items-center bg-light p-2 px-3 rounded-2 border">
+                        <span class="small fw-bold text-success">
+                            <i class="bi bi-tag-fill me-1"></i>{{ coupon.code }} (-{{ coupon.discount_percentage }}%)
+                        </span>
+                        <form action="{% url 'orders:remove_coupon' %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-link btn-sm text-danger p-0">Remove</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <form action="{% url 'orders:apply_coupon' %}" method="post" class="d-flex gap-2">
+                        {% csrf_token %}
+                        <input type="text" name="coupon_code" class="form-control form-control-sm" placeholder="Enter coupon code (e.g. LUXE10)" required>
+                        <button type="submit" class="btn btn-outline-navy btn-sm text-nowrap">Apply</button>
+                    </form>
+                    {% endif %}
+                </div>
+
+                <div class="sl-surface-card">
+                    <h5 class="fw-bold mb-3" style="color: var(--sl-navy);">Order Summary</h5>
+                    <div class="d-grid gap-2 mb-3">
+                        {% for item in cart_items %}
+                        <div class="d-flex justify-content-between align-items-center small">
+                            <span>{{ item.quantity }} x {{ item.product.name }}</span>
+                            <span class="fw-semibold">${{ item.line_total|floatformat:2 }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-muted">Subtotal</span>
+                        <span>${{ subtotal|floatformat:2 }}</span>
+                    </div>
+                    {% if discount_amount > 0 %}
+                    <div class="d-flex justify-content-between small text-success mb-2">
+                        <span>Coupon Discount</span>
+                        <span>-${{ discount_amount|floatformat:2 }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span class="text-muted">Shipping</span>
+                        <span>{% if shipping_charge == 0 %}<span class="text-success">FREE</span>{% else %}${{ shipping_charge|floatformat:2 }}{% endif %}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fs-5 fw-bold" style="color: var(--sl-navy);">
+                        <span>Total Payable</span>
+                        <span>${{ total_amount|floatformat:2 }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

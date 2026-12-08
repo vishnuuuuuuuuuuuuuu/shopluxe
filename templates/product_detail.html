@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} | {{ store_settings.store_name }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <nav aria-label="breadcrumb" class="small mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'products:category' product.category.slug %}">{{ product.category.name }}</a></li>
+                <li class="breadcrumb-item active">{{ product.name }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-5">
+            <!-- Image Gallery -->
+            <div class="col-lg-6">
+                <div class="sl-surface-card p-3 mb-3 text-center" style="background-color: var(--sl-light-bg);">
+                    <img id="slMainProductImg"
+                         src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'images/hero-lifestyle.jpg' %}{% endif %}"
+                         alt="{{ product.name }}"
+                         class="img-fluid rounded-3"
+                         style="max-height: 430px; object-fit: contain;">
+                </div>
+                {% if gallery or product.image %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% if product.image %}
+                    <button type="button" class="btn p-1 border rounded-3 bg-white sl-thumb-btn" data-src="{{ product.image.url }}">
+                        <img src="{{ product.image.url }}" width="68" height="68" class="rounded-2 object-fit-cover" alt="{{ product.name }}">
+                    </button>
+                    {% endif %}
+                    {% for img in gallery %}
+                    <button type="button" class="btn p-1 border rounded-3 bg-white sl-thumb-btn" data-src="{{ img.image.url }}">
+                        <img src="{{ img.image.url }}" width="68" height="68" class="rounded-2 object-fit-cover" alt="{{ img.alt_text|default:product.name }}">
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Product Info -->
+            <div class="col-lg-6">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge" style="background-color: var(--sl-cream); color: var(--sl-navy);">{{ product.category.name }}</span>
+                    <span class="badge bg-light text-dark border">
+                        <i class="bi bi-shop me-1"></i>Sold by: {{ product.seller_store_name|default:store_settings.store_name }}
+                    </span>
+                    {% if product.discount_percent > 0 %}
+                    <span class="badge" style="background-color: var(--sl-navy);">-{{ product.discount_percent }}% OFF</span>
+                    {% endif %}
+                </div>
+
+                <h1 class="h2 fw-bold mb-2" style="color: var(--sl-navy);">{{ product.name }}</h1>
+
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="text-warning small">
+                        {% for icon_cls in product.star_icons %}
+                        <i class="bi {{ icon_cls }}"></i>
+                        {% endfor %}
+                    </div>
+                    <span class="small fw-semibold">{{ product.average_rating }}/5</span>
+                    <span class="small text-muted">({{ product.review_count }} review{{ product.review_count|pluralize }})</span>
+                </div>
+
+                <div class="d-flex align-items-baseline gap-3 mb-3">
+                    <span class="display-6 fw-bold" style="color: var(--sl-navy);">${{ product.price|floatformat:2 }}</span>
+                    {% if product.original_price and product.original_price > product.price %}
+                    <span class="fs-5 text-muted text-decoration-line-through">${{ product.original_price|floatformat:2 }}</span>
+                    {% endif %}
+                </div>
+
+                <p class="text-muted mb-4">{{ product.description }}</p>
+
+                <div class="mb-4">
+                    {% if product.in_stock %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                        <i class="bi bi-check-circle me-1"></i>In Stock ({{ product.stock }} available)
+                    </span>
+                    {% else %}
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2">
+                        <i class="bi bi-x-circle me-1"></i>Out of Stock
+                    </span>
+                    {% endif %}
+                </div>
+
+                {% if product.in_stock %}
+                <form action="{% url 'cart:add_to_cart' product.id %}" method="post" class="mb-4">
+                    {% csrf_token %}
+                    <div class="row g-3 align-items-center mb-3">
+                        <div class="col-auto">
+                            <label class="form-label small fw-semibold mb-0">Quantity</label>
+                        </div>
+                        <div class="col-auto">
+                            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control" style="width: 95px;">
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" name="action" value="add" class="btn btn-navy flex-grow-1">
+                            <i class="bi bi-cart3 me-1"></i> Add to Cart
+                        </button>
+                        <button type="submit" name="action" value="buy_now" class="btn btn-outline-navy flex-grow-1">
+                            Buy Now
+                        </button>
+                        {% if user.is_authenticated %}
+                        <button type="button"
+                                class="btn btn-outline-secondary sl-wishlist-btn {% if in_wishlist %}in-wishlist{% endif %}"
+                                data-url="{% url 'wishlist:toggle_wishlist' product.id %}"
+                                data-login-url="{% url 'accounts:login' %}"
+                                title="Wishlist">
+                            <i class="bi {% if in_wishlist %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                        </button>
+                        {% else %}
+                        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-outline-secondary" title="Login for Wishlist">
+                            <i class="bi bi-heart"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </form>
+                {% endif %}
+
+                <div class="sl-surface-card small text-muted">
+                    <div class="d-flex gap-3 mb-2"><i class="bi bi-truck text-dark"></i> Free shipping on orders over ${{ store_settings.free_shipping_threshold|floatformat:0 }}</div>
+                    <div class="d-flex gap-3"><i class="bi bi-cash-coin text-dark"></i> Cash on Delivery available at checkout</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews Section -->
+        <div class="row g-4 mt-5 pt-4 border-top">
+            <div class="col-lg-5">
+                <div class="sl-surface-card">
+                    <h5 class="fw-bold mb-3" style="color: var(--sl-navy);">Write a Review</h5>
+                    {% if user.is_authenticated %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Rating</label>
+                            {{ review_form.rating }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Headline</label>
+                            {{ review_form.title }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Review</label>
+                            {{ review_form.comment }}
+                        </div>
+                        <button type="submit" class="btn btn-navy btn-sm">Submit Review</button>
+                    </form>
+                    {% else %}
+                    <p class="small text-muted mb-3">Please sign in to leave a verified customer review.</p>
+                    <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-outline-navy btn-sm">Login to Review</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <h5 class="fw-bold mb-3" style="color: var(--sl-navy);">Customer Reviews ({{ reviews.count }})</h5>
+                {% for rev in reviews %}
+                <div class="sl-surface-card mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="small">{{ rev.user.get_full_name|default:rev.user.username }}</strong>
+                        <span class="small text-muted">{{ rev.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="text-warning small mb-1">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= rev.rating %}
+                            <i class="bi bi-star-fill"></i>
+                            {% else %}
+                            <i class="bi bi-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% if rev.title %}<div class="fw-semibold small mb-1">{{ rev.title }}</div>{% endif %}
+                    <p class="small text-muted mb-0">{{ rev.comment }}</p>
+                </div>
+                {% empty %}
+                <div class="sl-surface-card text-muted small">No reviews yet. Be the first to review this item!</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        {% if related_products %}
+        <div class="mt-5 pt-4 border-top">
+            <h4 class="sl-section-heading mb-4">Related Products</h4>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-3">
+                {% for rel in related_products %}
+                <div class="col">
+                    {% include 'includes/product_card.html' with product=rel %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.sl-thumb-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        const mainImg = document.getElementById('slMainProductImg');
+        if (mainImg && btn.dataset.src) mainImg.src = btn.dataset.src;
+    });
+});
+</script>
+{% endblock %}

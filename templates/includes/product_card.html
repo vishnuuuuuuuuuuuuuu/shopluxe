@@ -1,0 +1,63 @@
+{% load static %}
+<div class="sl-product-card">
+    <div class="sl-product-img-wrap">
+        {% if product.discount_percent > 0 %}
+        <span class="sl-discount-badge">-{{ product.discount_percent }}%</span>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+        <button type="button"
+                class="sl-wishlist-float sl-wishlist-btn {% if product.id in wishlist_product_ids %}in-wishlist{% endif %}"
+                data-url="{% url 'wishlist:toggle_wishlist' product.id %}"
+                data-login-url="{% url 'accounts:login' %}"
+                title="Save to Wishlist"
+                aria-label="Toggle Wishlist">
+            <i class="bi {% if product.id in wishlist_product_ids %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+        </button>
+        {% else %}
+        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="sl-wishlist-float" title="Login to save to Wishlist">
+            <i class="bi bi-heart"></i>
+        </a>
+        {% endif %}
+
+        <a href="{% url 'products:product_detail' product.slug %}" class="d-block w-100 h-100">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% else %}
+            <img src="{% static 'images/hero-lifestyle.jpg' %}" alt="{{ product.name }}">
+            {% endif %}
+        </a>
+    </div>
+
+    <a href="{% url 'products:product_detail' product.slug %}" class="sl-product-title" title="{{ product.name }}">
+        {{ product.name }}
+    </a>
+
+    <div class="sl-rating-row">
+        {% for icon_cls in product.star_icons %}
+        <i class="bi {{ icon_cls }}"></i>
+        {% endfor %}
+        <span class="sl-rating-count">({{ product.review_count }})</span>
+    </div>
+
+    <div class="sl-price-row">
+        <span class="sl-price-current">${{ product.price|floatformat:2 }}</span>
+        {% if product.original_price and product.original_price > product.price %}
+        <span class="sl-price-old">${{ product.original_price|floatformat:2 }}</span>
+        {% endif %}
+    </div>
+
+    {% if product.in_stock %}
+    <form action="{% url 'cart:add_to_cart' product.id %}" method="post" class="sl-add-to-cart-form mt-auto">
+        {% csrf_token %}
+        <input type="hidden" name="quantity" value="1">
+        <button type="submit" class="sl-btn-add-cart">
+            <i class="bi bi-cart3"></i> Add to Cart
+        </button>
+    </form>
+    {% else %}
+    <button type="button" class="sl-btn-add-cart mt-auto opacity-50" disabled>
+        Out of Stock
+    </button>
+    {% endif %}
+</div>

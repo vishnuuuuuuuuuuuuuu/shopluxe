@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Blog | {{ store_settings.store_name }}{% endblock %}
+
+{% block content %}
+<section class="sl-page-header">
+    <div class="container">
+        <h1 class="h3 fw-bold mb-1" style="color: var(--sl-navy);">SHOPLUXE Journal</h1>
+        <p class="text-muted mb-0">Lifestyle guides, product spotlights, and smart shopping tips.</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            {% for post in posts %}
+            <div class="col-md-4">
+                <div class="sl-surface-card h-100 d-flex flex-column">
+                    <span class="badge align-self-start mb-2" style="background-color: var(--sl-cream); color: var(--sl-navy);">{{ post.category }}</span>
+                    <h5 class="fw-bold" style="color: var(--sl-navy);">{{ post.title }}</h5>
+                    <p class="small text-muted flex-grow-1">{{ post.excerpt }}</p>
+                    <div class="d-flex justify-content-between align-items-center small text-muted pt-2 border-top">
+                        <span>{{ post.date }}</span>
+                        <a href="{% url 'products:shop' %}" class="fw-bold text-dark">Shop Featured &rarr;</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

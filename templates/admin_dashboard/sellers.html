@@ -1,0 +1,64 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Sellers | SHOPLUXE Admin{% endblock %}
+{% block page_title %}Seller Management{% endblock %}
+
+{% block content %}
+<div class="adm-card">
+    <form method="get" class="d-flex flex-wrap gap-2 mb-3">
+        <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" style="max-width: 260px;" placeholder="Search store name, username, email...">
+        <select name="status" class="form-select form-select-sm" style="max-width: 180px;">
+            <option value="">All Sellers</option>
+            <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Approved</option>
+            <option value="suspended" {% if status_filter == 'suspended' %}selected{% endif %}>Suspended</option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-dark">Filter</button>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light small text-uppercase">
+                <tr>
+                    <th>Store Name</th>
+                    <th>Owner</th>
+                    <th>Email / Phone</th>
+                    <th>Products</th>
+                    <th>Total Sales</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in sellers %}
+                <tr>
+                    <td class="small fw-bold">{{ s.store_name }}</td>
+                    <td class="small">{{ s.user.get_full_name|default:s.user.username }} <span class="text-muted">(@{{ s.user.username }})</span></td>
+                    <td class="small">{{ s.user.email }}{% if s.phone %}<div class="text-muted">{{ s.phone }}</div>{% endif %}</td>
+                    <td class="small">{{ s.product_count }}</td>
+                    <td class="small fw-bold">${{ s.total_sales|floatformat:2 }}</td>
+                    <td class="small">
+                        {% if s.is_approved %}
+                        <span class="badge bg-success-subtle text-success">Approved</span>
+                        {% else %}
+                        <span class="badge bg-danger-subtle text-danger">Suspended</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <form method="post" action="{% url 'dashboard:seller_toggle' s.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            {% if s.is_approved %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Suspend</button>
+                            {% else %}
+                            <button type="submit" class="btn btn-sm btn-outline-success">Approve</button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No registered sellers found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

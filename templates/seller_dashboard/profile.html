@@ -1,0 +1,47 @@
+{% extends 'seller_dashboard/base.html' %}
+
+{% block title %}Store Profile | SHOPLUXE Seller{% endblock %}
+{% block page_title %}Seller Store Profile{% endblock %}
+
+{% block content %}
+<div class="slr-card" style="max-width: 780px;">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">First Name</label>
+                {{ user_form.first_name }}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Last Name</label>
+                {{ user_form.last_name }}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Email</label>
+                {{ user_form.email }}
+                {% if user_form.email.errors %}<div class="text-danger small">{{ user_form.email.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Store / Brand Name *</label>
+                {{ profile_form.store_name }}
+                {% if profile_form.store_name.errors %}<div class="text-danger small">{{ profile_form.store_name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Business Phone</label>
+                {{ profile_form.phone }}
+            </div>
+            <div class="col-12">
+                <label class="form-label small fw-semibold">Warehouse / Business Address</label>
+                {{ profile_form.business_address }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">GST / Tax ID</label>
+                {{ profile_form.gst_or_tax_id }}
+            </div>
+            <div class="col-12 mt-3">
+                <button type="submit" class="btn btn-slr-forest">Save Store Profile</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

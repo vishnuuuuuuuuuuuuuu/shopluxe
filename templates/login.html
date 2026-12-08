@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Login | {{ store_settings.store_name }}{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background-color: var(--sl-light-bg);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="sl-surface-card p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <span class="sl-hero-eyebrow">Welcome Back</span>
+                        <h1 class="h3 fw-bold mb-1" style="color: var(--sl-navy);">Sign In to Your Account</h1>
+                        <p class="small text-muted mb-0">Access your orders, wishlist, and saved addresses.</p>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% if request.GET.next %}
+                        <input type="hidden" name="next" value="{{ request.GET.next }}">
+                        {% endif %}
+
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger small py-2">{{ form.non_field_errors.0 }}</div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Username</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold">Password</label>
+                            {{ form.password }}
+                            {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <button type="submit" class="btn btn-navy w-100 mb-3">Sign In</button>
+                    </form>
+
+                    <div class="text-center small text-muted">
+                        New to {{ store_settings.store_name }}?
+                        <a href="{% url 'accounts:register' %}" class="fw-bold text-dark">Create an account</a>
+                    </div>
+                    <hr class="my-3">
+                    <div class="d-flex justify-content-between small">
+                        <a href="{% url 'seller:login' %}" class="text-muted text-decoration-none">Seller Portal Login</a>
+                        <a href="{% url 'dashboard:login' %}" class="text-muted text-decoration-none">Admin Portal Login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

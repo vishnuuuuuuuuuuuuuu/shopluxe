@@ -1,0 +1,71 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Add Product | SHOPLUXE Admin{% endblock %}
+{% block page_title %}Add New Product{% endblock %}
+
+{% block content %}
+<div class="adm-card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label small fw-semibold">Product Name *</label>
+                {{ form.name }}
+                {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Category *</label>
+                {{ form.category }}
+            </div>
+            <div class="col-12">
+                <label class="form-label small fw-semibold">Description *</label>
+                {{ form.description }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Selling Price ($) *</label>
+                {{ form.price }}
+                {% if form.price.errors %}<div class="text-danger small">{{ form.price.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Original Price ($)</label>
+                {{ form.original_price }}
+                {% if form.original_price.errors %}<div class="text-danger small">{{ form.original_price.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Discount (%)</label>
+                {{ form.discount_percent }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Stock Quantity *</label>
+                {{ form.stock }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Main Product Image</label>
+                {{ form.image }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Additional Gallery Images (Multiple)</label>
+                <input type="file" name="gallery_images" class="form-control" multiple accept="image/*">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Status</label>
+                {{ form.status }}
+            </div>
+            <div class="col-md-4 d-flex align-items-end gap-4 pb-2">
+                <div class="form-check">
+                    {{ form.is_featured }}
+                    <label class="form-check-label small fw-semibold">Featured Product</label>
+                </div>
+                <div class="form-check">
+                    {{ form.is_trending }}
+                    <label class="form-check-label small fw-semibold">Trending Product</label>
+                </div>
+            </div>
+            <div class="col-12 mt-3 d-flex gap-2">
+                <button type="submit" class="btn btn-adm-navy">Save Product</button>
+                <a href="{% url 'dashboard:products' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

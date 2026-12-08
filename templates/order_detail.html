@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Order {{ order.order_number }} | {{ store_settings.store_name }}{% endblock %}
+
+{% block content %}
+<section class="sl-page-header">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h1 class="h3 fw-bold mb-1" style="color: var(--sl-navy);">Order {{ order.order_number }}</h1>
+            <p class="small text-muted mb-0">Placed on {{ order.created_at|date:"M d, Y h:i A" }}</p>
+        </div>
+        <a href="{% url 'orders:order_history' %}" class="btn btn-outline-navy btn-sm">&larr; Back to Orders</a>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="sl-surface-card p-0 overflow-hidden">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead style="background-color: var(--sl-light-bg);">
+                                <tr class="small text-uppercase text-muted">
+                                    <th class="ps-4 py-3">Product</th>
+                                    <th class="py-3">Price</th>
+                                    <th class="py-3">Qty</th>
+                                    <th class="pe-4 py-3 text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items.all %}
+                                <tr>
+                                    <td class="ps-4 fw-semibold">{{ item.product_name }}</td>
+                                    <td>${{ item.unit_price|floatformat:2 }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td class="pe-4 text-end fw-bold">${{ item.line_total|floatformat:2 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="sl-surface-card">
+                    <h6 class="fw-bold text-uppercase mb-3" style="color: var(--sl-navy);">Order Summary</h6>
+                    <div class="small d-grid gap-2 mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Status</span>
+                            <span class="badge bg-dark">{{ order.status }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Payment</span>
+                            <span>{{ order.get_payment_method_display }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Subtotal</span>
+                            <span>${{ order.subtotal|floatformat:2 }}</span>
+                        </div>
+                        {% if order.discount_amount > 0 %}
+                        <div class="d-flex justify-content-between text-success">
+                            <span>Discount</span>
+                            <span>-${{ order.discount_amount|floatformat:2 }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Shipping</span>
+                            <span>${{ order.shipping_charge|floatformat:2 }}</span>
+                        </div>
+                        <hr class="my-1">
+                        <div class="d-flex justify-content-between fw-bold fs-6" style="color: var(--sl-navy);">
+                            <span>Total</span>
+                            <span>${{ order.total_amount|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                    <hr>
+                    <h6 class="fw-bold small text-uppercase mb-2" style="color: var(--sl-navy);">Shipping To</h6>
+                    <div class="small text-muted">
+                        <div class="fw-semibold text-dark">{{ order.full_name }}</div>
+                        <div>{{ order.address }}</div>
+                        <div>{{ order.city }}, {{ order.state }} - {{ order.pincode }}</div>
+                        <div>{{ order.phone }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

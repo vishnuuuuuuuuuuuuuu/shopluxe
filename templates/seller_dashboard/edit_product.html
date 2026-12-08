@@ -1,0 +1,76 @@
+{% extends 'seller_dashboard/base.html' %}
+
+{% block title %}Edit {{ product.name }} | SHOPLUXE Seller{% endblock %}
+{% block page_title %}Edit Product: {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="slr-card mb-4">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label small fw-semibold">Product Name *</label>
+                {{ form.name }}
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Category *</label>
+                {{ form.category }}
+            </div>
+            <div class="col-12">
+                <label class="form-label small fw-semibold">Description *</label>
+                {{ form.description }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Selling Price ($)</label>
+                {{ form.price }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Original Price ($)</label>
+                {{ form.original_price }}
+                {% if form.original_price.errors %}<div class="text-danger small">{{ form.original_price.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Discount (%)</label>
+                {{ form.discount_percent }}
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Stock Quantity</label>
+                {{ form.stock }}
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold">Main Product Image</label>
+                {{ form.image }}
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold">Add More Gallery Images</label>
+                <input type="file" name="gallery_images" class="form-control" multiple accept="image/*">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Status</label>
+                {{ form.status }}
+            </div>
+            <div class="col-12 mt-3 d-flex gap-2">
+                <button type="submit" class="btn btn-slr-forest">Update Product</button>
+                <a href="{% url 'seller:products' %}" class="btn btn-outline-secondary">Back to Products</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+{% if gallery %}
+<div class="slr-card">
+    <h6 class="fw-bold mb-3">Existing Gallery Images</h6>
+    <div class="d-flex flex-wrap gap-3">
+        {% for img in gallery %}
+        <div class="border rounded p-2 text-center">
+            <img src="{{ img.image.url }}" width="100" height="100" class="rounded object-fit-cover d-block mb-2" alt="">
+            <form action="{% url 'seller:product_image_delete' img.id %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger w-100">Remove</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

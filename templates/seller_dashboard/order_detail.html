@@ -1,0 +1,56 @@
+{% extends 'seller_dashboard/base.html' %}
+
+{% block title %}Order {{ order.order_number }} | SHOPLUXE Seller{% endblock %}
+{% block page_title %}Order Details: {{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'seller:orders' %}" class="btn btn-sm btn-outline-secondary">&larr; Back to My Orders</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="slr-card">
+            <h6 class="fw-bold mb-3">Your Items in This Order</h6>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light small">
+                        <tr>
+                            <th>Product</th>
+                            <th>Unit Price</th>
+                            <th>Quantity</th>
+                            <th class="text-end">Line Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in seller_items %}
+                        <tr>
+                            <td class="fw-semibold small">{{ item.product_name }}</td>
+                            <td class="small">${{ item.unit_price|floatformat:2 }}</td>
+                            <td class="small">{{ item.quantity }}</td>
+                            <td class="text-end fw-bold small">${{ item.line_total|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="slr-card small">
+            <h6 class="fw-bold mb-2">Delivery &amp; Status</h6>
+            <div class="mb-2"><strong>Order Status:</strong> <span class="badge bg-secondary">{{ order.status }}</span></div>
+            <div class="mb-1"><strong>Customer:</strong> {{ order.full_name }}</div>
+            <div class="mb-1"><strong>Email:</strong> {{ order.email }}</div>
+            <div class="mb-1"><strong>Phone:</strong> {{ order.phone }}</div>
+            <div class="mb-3"><strong>Shipping To:</strong> {{ order.address }}, {{ order.city }}, {{ order.state }} - {{ order.pincode }}</div>
+            <hr>
+            <div class="d-flex justify-content-between fw-bold fs-6">
+                <span>Your Store Total</span>
+                <span>${{ seller_subtotal|floatformat:2 }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

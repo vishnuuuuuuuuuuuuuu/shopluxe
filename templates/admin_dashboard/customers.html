@@ -1,0 +1,83 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Customers | SHOPLUXE Admin{% endblock %}
+{% block page_title %}Customer Management{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-{% if selected_customer %}8{% else %}12{% endif %}">
+        <div class="adm-card">
+            <form method="get" class="d-flex flex-wrap gap-2 mb-3">
+                <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" style="max-width: 260px;" placeholder="Search name, email, phone...">
+                <select name="filter" class="form-select form-select-sm" style="max-width: 190px;">
+                    <option value="">All Customers</option>
+                    <option value="buyers" {% if filter_type == 'buyers' %}selected{% endif %}>With Orders</option>
+                    <option value="no_orders" {% if filter_type == 'no_orders' %}selected{% endif %}>No Orders Yet</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-outline-dark">Filter</button>
+            </form>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light small text-uppercase">
+                        <tr>
+                            <th>Customer</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Joined</th>
+                            <th>Orders</th>
+                            <th>Spending</th>
+                            <th class="text-end">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in customers %}
+                        <tr>
+                            <td class="small fw-bold">{{ c.get_full_name|default:c.username }}</td>
+                            <td class="small">{{ c.email }}</td>
+                            <td class="small text-muted">{{ c.profile.phone|default:"-" }}</td>
+                            <td class="small text-muted">{{ c.date_joined|date:"M d, Y" }}</td>
+                            <td class="small">{{ c.total_orders }}</td>
+                            <td class="small fw-bold">${{ c.total_spending|floatformat:2 }}</td>
+                            <td class="text-end">
+                                <a href="?detail={{ c.id }}{% if q %}&q={{ q }}{% endif %}{% if filter_type %}&filter={{ filter_type }}{% endif %}" class="btn btn-sm btn-outline-dark">View</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="text-center text-muted py-4">No customers found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if selected_customer %}
+    <div class="col-lg-4">
+        <div class="adm-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Customer Profile</h6>
+                <a href="{% url 'dashboard:customers' %}" class="btn-close"></a>
+            </div>
+            <div class="small mb-3">
+                <div><strong>Name:</strong> {{ selected_customer.get_full_name|default:selected_customer.username }}</div>
+                <div><strong>Username:</strong> {{ selected_customer.username }}</div>
+                <div><strong>Email:</strong> {{ selected_customer.email }}</div>
+                <div><strong>Phone:</strong> {{ selected_customer.profile.phone|default:"-" }}</div>
+                <div><strong>Address:</strong> {{ selected_customer.profile.address|default:"-" }}</div>
+            </div>
+            <hr>
+            <h6 class="fw-bold small text-uppercase mb-2">Customer Orders ({{ selected_orders.count }})</h6>
+            {% for ord in selected_orders %}
+            <div class="d-flex justify-content-between small py-1 border-bottom">
+                <a href="{% url 'dashboard:order_detail' ord.pk %}" class="fw-semibold">{{ ord.order_number }}</a>
+                <span>${{ ord.total_amount|floatformat:2 }} ({{ ord.status }})</span>
+            </div>
+            {% empty %}
+            <div class="small text-muted">No orders yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# Environment
+.env
+
+# Collected static files
+staticfiles/
+
+# IDE
+.idea/
+*.swp

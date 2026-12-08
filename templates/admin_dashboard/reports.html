@@ -1,0 +1,93 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Sales Reports | SHOPLUXE Admin{% endblock %}
+{% block page_title %}Sales Reports{% endblock %}
+
+{% block content %}
+<div class="adm-card mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Start Date</label>
+            <input type="date" name="start_date" value="{{ start_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">End Date</label>
+            <input type="date" name="end_date" value="{{ end_date }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-6 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-sm btn-adm-navy">Apply Date Filter</button>
+            <a href="{% url 'dashboard:reports' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+            <a href="{% url 'dashboard:export_reports_csv' %}?start_date={{ start_date }}&end_date={{ end_date }}" class="btn btn-sm btn-outline-dark ms-auto">
+                <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV
+            </a>
+        </div>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="adm-stat-card">
+            <div class="small text-muted">Filtered Revenue</div>
+            <div class="h4 fw-bold mb-0">${{ total_revenue|floatformat:2 }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="adm-stat-card">
+            <div class="small text-muted">Filtered Orders</div>
+            <div class="h4 fw-bold mb-0">{{ total_orders }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="adm-stat-card">
+            <div class="small text-muted">Current Month Revenue</div>
+            <div class="h4 fw-bold mb-0">${{ monthly_revenue|floatformat:2 }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="adm-card h-100">
+            <h6 class="fw-bold mb-3">Best Selling Products</h6>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr class="small text-muted"><th>Product</th><th>Units</th><th class="text-end">Revenue</th></tr></thead>
+                    <tbody>
+                        {% for item in best_products %}
+                        <tr>
+                            <td class="small fw-semibold">{{ item.product_name }}</td>
+                            <td class="small">{{ item.units }}</td>
+                            <td class="small text-end fw-bold">${{ item.revenue|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-muted small text-center py-3">No sales data yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="adm-card h-100">
+            <h6 class="fw-bold mb-3">Sales by Category</h6>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr class="small text-muted"><th>Category</th><th>Units</th><th class="text-end">Revenue</th></tr></thead>
+                    <tbody>
+                        {% for cat in category_sales %}
+                        <tr>
+                            <td class="small fw-semibold">{{ cat.category_name }}</td>
+                            <td class="small">{{ cat.units }}</td>
+                            <td class="small text-end fw-bold">${{ cat.revenue|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-muted small text-center py-3">No category sales data yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

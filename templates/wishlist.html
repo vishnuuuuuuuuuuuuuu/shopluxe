@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Wishlist | {{ store_settings.store_name }}{% endblock %}
+
+{% block content %}
+<section class="sl-page-header">
+    <div class="container">
+        <h1 class="h3 fw-bold mb-1" style="color: var(--sl-navy);">My Wishlist</h1>
+        <p class="small text-muted mb-0">Products you saved for later.</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        {% if wishlist_items %}
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+            {% for item in wishlist_items %}
+            <div class="col">
+                <div class="sl-product-card">
+                    <div class="sl-product-img-wrap">
+                        <a href="{% url 'products:product_detail' item.product.slug %}" class="d-block w-100 h-100">
+                            {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                            {% else %}
+                            <img src="{% static 'images/hero-lifestyle.jpg' %}" alt="{{ item.product.name }}">
+                            {% endif %}
+                        </a>
+                    </div>
+                    <a href="{% url 'products:product_detail' item.product.slug %}" class="sl-product-title">{{ item.product.name }}</a>
+                    <div class="sl-price-row">
+                        <span class="sl-price-current">${{ item.product.price|floatformat:2 }}</span>
+                        {% if item.product.original_price %}
+                        <span class="sl-price-old">${{ item.product.original_price|floatformat:2 }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2 mt-auto">
+                        <form action="{% url 'wishlist:move_to_cart' item.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-navy btn-sm w-100" {% if not item.product.in_stock %}disabled{% endif %}>
+                                <i class="bi bi-cart-plus me-1"></i> Move to Cart
+                            </button>
+                        </form>
+                        <form action="{% url 'wishlist:toggle_wishlist' item.product.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">Remove</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="sl-surface-card text-center py-5">
+            <i class="bi bi-heart fs-1 text-muted d-block mb-3"></i>
+            <h4 class="fw-bold" style="color: var(--sl-navy);">Your wishlist is empty</h4>
+            <p class="small text-muted mb-4">Save items you love while browsing the store.</p>
+            <a href="{% url 'products:shop' %}" class="btn btn-navy">Explore Products</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

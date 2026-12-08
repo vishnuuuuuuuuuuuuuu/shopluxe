@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us | {{ store_settings.store_name }}{% endblock %}
+
+{% block content %}
+<section class="sl-page-header">
+    <div class="container">
+        <h1 class="h3 fw-bold mb-1" style="color: var(--sl-navy);">About {{ store_settings.store_name }}</h1>
+        <p class="text-muted mb-0">Everything You Need — crafted with quality, value, and care.</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <h2 class="h4 fw-bold mb-3" style="color: var(--sl-navy);">Our Story &amp; Promise</h2>
+                <p class="text-muted">
+                    At {{ store_settings.store_name }}, we curate everyday essentials—from smart wearables and wireless audio
+                    to travel gear, designer fragrances, and warm home decor—so you never have to compromise between
+                    modern design and fair pricing.
+                </p>
+                <p class="text-muted mb-4">
+                    Every item in our catalog is quality-checked, backed by responsive customer care, and shipped fast
+                    with transparent pricing and hassle-free 30-day returns.
+                </p>
+                <a href="{% url 'products:shop' %}" class="btn btn-navy">Explore Our Catalog</a>
+            </div>
+            <div class="col-lg-5">
+                <div class="sl-surface-card">
+                    <h5 class="fw-bold mb-3" style="color: var(--sl-navy);">Store Policies</h5>
+                    <ul class="list-unstyled small text-muted mb-0 d-grid gap-2">
+                        <li><i class="bi bi-truck text-dark me-2"></i>Free shipping on orders over ${{ store_settings.free_shipping_threshold|floatformat:2 }}.</li>
+                        <li><i class="bi bi-arrow-repeat text-dark me-2"></i>30-day easy returns on unused items.</li>
+                        <li><i class="bi bi-cash-coin text-dark me-2"></i>Cash on Delivery (COD) available nationwide.</li>
+                        <li><i class="bi bi-shield-check text-dark me-2"></i>100% secure, server-verified order totals.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

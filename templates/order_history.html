@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Order History | {{ store_settings.store_name }}{% endblock %}
+
+{% block content %}
+<section class="sl-page-header">
+    <div class="container">
+        <h1 class="h3 fw-bold mb-1" style="color: var(--sl-navy);">Order History</h1>
+        <p class="small text-muted mb-0">Track the status of your past and active orders.</p>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        {% if orders %}
+        <div class="sl-surface-card p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead style="background-color: var(--sl-light-bg);">
+                        <tr class="small text-uppercase text-muted">
+                            <th class="ps-4 py-3">Order ID</th>
+                            <th class="py-3">Date</th>
+                            <th class="py-3">Items</th>
+                            <th class="py-3">Total</th>
+                            <th class="py-3">Status</th>
+                            <th class="pe-4 py-3 text-end">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td class="ps-4 fw-bold">{{ order.order_number }}</td>
+                            <td class="small text-muted">{{ order.created_at|date:"M d, Y" }}</td>
+                            <td class="small">{{ order.items.count }} item{{ order.items.count|pluralize }}</td>
+                            <td class="fw-bold" style="color: var(--sl-navy);">${{ order.total_amount|floatformat:2 }}</td>
+                            <td>
+                                <span class="badge {% if order.status == 'Delivered' %}bg-success{% elif order.status == 'Cancelled' %}bg-danger{% elif order.status == 'Shipped' %}bg-info text-dark{% elif order.status == 'Confirmed' %}bg-primary{% else %}bg-warning text-dark{% endif %}">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                            <td class="pe-4 text-end">
+                                <a href="{% url 'orders:order_detail' order.order_number %}" class="btn btn-outline-navy btn-sm">View</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="sl-surface-card text-center py-5">
+            <i class="bi bi-box-seam fs-1 text-muted d-block mb-3"></i>
+            <h4 class="fw-bold" style="color: var(--sl-navy);">No orders placed yet</h4>
+            <p class="small text-muted mb-4">When you place an order, it will appear right here.</p>
+            <a href="{% url 'products:shop' %}" class="btn btn-navy">Start Shopping</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

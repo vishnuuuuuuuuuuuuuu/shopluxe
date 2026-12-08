@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Login | SHOPLUXE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/seller.css' %}">
+</head>
+<body style="background-color: var(--slr-forest);">
+<div class="container min-vh-100 d-flex align-items-center justify-content-center py-5">
+    <div class="col-md-5 col-lg-4">
+        <div class="slr-card p-4 p-md-5 shadow-lg">
+            <div class="text-center mb-4">
+                <div class="fw-bold fs-4" style="color: var(--slr-forest); letter-spacing: 1px;">SHOPLUXE</div>
+                <div class="small fw-semibold text-uppercase" style="color: #A9845B;">Seller Central Portal</div>
+            </div>
+
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'danger' }} small py-2">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger small py-2">{{ form.non_field_errors.0 }}</div>
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Seller Username</label>
+                    {{ form.username }}
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-semibold">Password</label>
+                    {{ form.password }}
+                </div>
+                <button type="submit" class="btn btn-slr-forest w-100 py-2">Sign In to Seller Dashboard</button>
+            </form>
+
+            <div class="text-center small text-muted mt-3">
+                Want to sell on SHOPLUXE?
+                <a href="{% url 'seller:register' %}" class="fw-bold text-dark">Register as Seller</a>
+            </div>
+            <hr class="my-3">
+            <div class="d-flex justify-content-between small">
+                <a href="{% url 'accounts:login' %}" class="text-muted text-decoration-none">Customer Login</a>
+                <a href="{% url 'dashboard:login' %}" class="text-muted text-decoration-none">Admin Login</a>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

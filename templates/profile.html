@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile | {{ store_settings.store_name }}{% endblock %}
+
+{% block content %}
+<section class="sl-page-header">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h1 class="h3 fw-bold mb-1" style="color: var(--sl-navy);">My Account</h1>
+            <p class="small text-muted mb-0">Manage your personal details and default shipping address.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'orders:order_history' %}" class="btn btn-outline-navy btn-sm">Order History</a>
+            <a href="{% url 'accounts:change_password' %}" class="btn btn-navy btn-sm">Change Password</a>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="sl-surface-card">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white"
+                             style="width: 54px; height: 54px; background-color: var(--sl-navy); font-size: 1.2rem;">
+                            {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+                        </div>
+                        <div>
+                            <div class="fw-bold" style="color: var(--sl-navy);">{{ request.user.get_full_name|default:request.user.username }}</div>
+                            <div class="small text-muted">{{ request.user.email }}</div>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="list-group list-group-flush small">
+                        <a href="{% url 'accounts:profile' %}" class="list-group-item list-group-item-action fw-semibold active" style="background-color: var(--sl-navy); border-color: var(--sl-navy);">
+                            <i class="bi bi-person me-2"></i>Profile Details
+                        </a>
+                        <a href="{% url 'orders:order_history' %}" class="list-group-item list-group-item-action">
+                            <i class="bi bi-box-seam me-2"></i>My Orders
+                        </a>
+                        <a href="{% url 'wishlist:wishlist_detail' %}" class="list-group-item list-group-item-action">
+                            <i class="bi bi-heart me-2"></i>Saved Wishlist
+                        </a>
+                        <a href="{% url 'accounts:change_password' %}" class="list-group-item list-group-item-action">
+                            <i class="bi bi-key me-2"></i>Change Password
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="sl-surface-card">
+                    <h5 class="fw-bold mb-4" style="color: var(--sl-navy);">Personal &amp; Shipping Information</h5>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">First Name</label>
+                                {{ user_form.first_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Last Name</label>
+                                {{ user_form.last_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Email</label>
+                                {{ user_form.email }}
+                                {% if user_form.email.errors %}<div class="text-danger small">{{ user_form.email.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Phone Number</label>
+                                {{ profile_form.phone }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Street Address</label>
+                                {{ profile_form.address }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">City</label>
+                                {{ profile_form.city }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">State</label>
+                                {{ profile_form.state }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Pincode / ZIP</label>
+                                {{ profile_form.pincode }}
+                            </div>
+                            <div class="col-12 mt-3">
+                                <button type="submit" class="btn btn-navy">Save Changes</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'seller_dashboard/base.html' %}
+
+{% block title %}Seller Overview | SHOPLUXE{% endblock %}
+{% block page_title %}Seller Dashboard Overview{% endblock %}
+
+{% block content %}
+<div id="slrAnalyticsUrl" data-url="{% url 'seller:analytics_api' %}"></div>
+
+<!-- 6 Live Seller KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="slr-stat-card">
+            <div class="slr-stat-icon mb-2"><i class="bi bi-currency-dollar"></i></div>
+            <div class="small text-muted">My Revenue</div>
+            <div class="h5 fw-bold mb-0">${{ total_revenue|floatformat:2 }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="slr-stat-card">
+            <div class="slr-stat-icon mb-2"><i class="bi bi-bag-check"></i></div>
+            <div class="small text-muted">My Orders</div>
+            <div class="h5 fw-bold mb-0">{{ total_orders }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="slr-stat-card">
+            <div class="slr-stat-icon mb-2"><i class="bi bi-box-seam"></i></div>
+            <div class="small text-muted">My Products</div>
+            <div class="h5 fw-bold mb-0">{{ total_products }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="slr-stat-card">
+            <div class="slr-stat-icon mb-2"><i class="bi bi-graph-up-arrow"></i></div>
+            <div class="small text-muted">Units Sold</div>
+            <div class="h5 fw-bold mb-0">{{ units_sold }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="slr-stat-card">
+            <div class="slr-stat-icon mb-2"><i class="bi bi-exclamation-triangle"></i></div>
+            <div class="small text-muted">Low Stock (&le;5)</div>
+            <div class="h5 fw-bold mb-0 text-danger">{{ low_stock_count }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <div class="slr-stat-card">
+            <div class="slr-stat-icon mb-2"><i class="bi bi-check2-circle"></i></div>
+            <div class="small text-muted">Delivered</div>
+            <div class="h5 fw-bold mb-0 text-success">{{ delivered_orders }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Analytics Row -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="slr-card h-100">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h6 class="fw-bold mb-0">My Sales Revenue</h6>
+                <div class="btn-group btn-group-sm" role="group">
+                    <button type="button" class="btn btn-outline-dark active" data-slr-revenue-mode="daily">Daily</button>
+                    <button type="button" class="btn btn-outline-dark" data-slr-revenue-mode="monthly">Monthly</button>
+                    <button type="button" class="btn btn-outline-dark" data-slr-revenue-mode="yearly">Yearly</button>
+                </div>
+            </div>
+            <div style="height: 280px;">
+                <canvas id="slrRevenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="slr-card h-100">
+            <h6 class="fw-bold mb-3">My Top Selling Products</h6>
+            <div style="height: 280px;">
+                <canvas id="slrTopProductsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="slr-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Recent Orders for Your Products</h6>
+        <a href="{% url 'seller:orders' %}" class="small fw-semibold">View All &rarr;</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="small text-muted">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Your Share</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in recent_orders %}
+                <tr>
+                    <td><a href="{% url 'seller:order_detail' order.pk %}" class="fw-bold text-dark">{{ order.order_number }}</a></td>
+                    <td class="small">{{ order.full_name }}</td>
+                    <td class="small fw-semibold">${{ order.seller_subtotal|floatformat:2 }}</td>
+                    <td><span class="badge bg-secondary">{{ order.status }}</span></td>
+                    <td class="small text-muted">{{ order.created_at|date:"M d, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted small py-3">No orders for your products yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

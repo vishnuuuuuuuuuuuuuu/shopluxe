@@ -1,0 +1,10 @@
+{
+    "files.associations": {
+        "**/templates/**/*.html": "html"
+    },
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/*.pyc": true
+    },
+    "python.terminal.activateEnvironment": true
+}

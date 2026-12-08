@@ -1,0 +1,28 @@
+databases:
+  - name: shopluxe-db
+    plan: free
+    databaseName: shopluxe_db
+    user: shopluxe_user
+
+services:
+  - type: web
+    name: shopluxe
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: gunicorn config.wsgi:application
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: shopluxe-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: SEED_ON_BUILD
+        value: "true"
+      - key: WEB_CONCURRENCY
+        value: "2"

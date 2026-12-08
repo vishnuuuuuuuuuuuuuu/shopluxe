@@ -1,0 +1,53 @@
+{% extends 'admin_dashboard/base.html' %}
+
+{% block title %}Settings | SHOPLUXE Admin{% endblock %}
+{% block page_title %}Store Settings{% endblock %}
+
+{% block content %}
+<div class="adm-card" style="max-width: 780px;">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Store Name</label>
+                {{ form.store_name }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Tagline</label>
+                {{ form.tagline }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Store Email</label>
+                {{ form.store_email }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Contact Number</label>
+                {{ form.contact_number }}
+            </div>
+            <div class="col-12">
+                <label class="form-label small fw-semibold">Store Address</label>
+                {{ form.store_address }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Standard Shipping Charge ($)</label>
+                {{ form.shipping_charge }}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Free Shipping Over ($)</label>
+                {{ form.free_shipping_threshold }}
+            </div>
+            <div class="col-12">
+                <label class="form-label small fw-semibold">Announcement Bar Text</label>
+                {{ form.promo_bar_text }}
+            </div>
+            <div class="col-12">
+                <label class="form-label small fw-semibold">Store Logo</label>
+                {{ form.store_logo }}
+            </div>
+            <div class="col-12 mt-3">
+                <button type="submit" class="btn btn-adm-navy">Save Store Settings</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

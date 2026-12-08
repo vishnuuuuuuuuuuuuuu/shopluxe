@@ -1,0 +1,76 @@
+/* ==========================================================================
+   SHOPLUXE - Responsive Rules (Desktop, Laptop, Tablet, Mobile)
+   ========================================================================== */
+
+@media (max-width: 1199.98px) {
+    .sl-nav-links .nav-link {
+        padding: 0.45rem 0.55rem;
+        font-size: 0.76rem;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .sl-hero-slide {
+        min-height: auto;
+        padding: 2rem 0 2.5rem;
+        text-align: center;
+    }
+
+    .sl-hero-desc {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .sl-hero-cta-group {
+        justify-content: center;
+    }
+
+    .sl-hero-trust {
+        justify-content: center;
+    }
+
+    .sl-hero-img {
+        max-height: 300px;
+        margin-top: 1.5rem;
+    }
+
+    .sl-discount-circle {
+        width: 78px;
+        height: 78px;
+        top: 24px;
+        left: 12px;
+    }
+
+    .sl-discount-circle .big-pct {
+        font-size: 1.35rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .sl-promo-bar {
+        font-size: 0.7rem;
+        text-align: center;
+    }
+
+    .sl-promo-strip-card {
+        padding: 1.2rem;
+    }
+
+    .sl-carousel-arrow {
+        width: 30px;
+        height: 30px;
+    }
+
+    .sl-carousel-prev { left: 6px; }
+    .sl-carousel-next { right: 6px; }
+}
+
+@media (max-width: 575.98px) {
+    .sl-cart-total-text {
+        display: none;
+    }
+
+    .sl-hero-title {
+        font-size: 1.95rem;
+    }
+}
